@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "livekit-voice-agent-starter"
+version = "0.1.0"
+description = "Clean-room Python LiveKit voice agent architecture with pluggable STT/LLM/TTS, streaming turn handling, real-time PII redaction, warm-transfer escalation, offline conversation evals, and AWS Terraform IaC."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Charbel Jabbour" }
+]
+keywords = [
+    "livekit",
+    "voice-ai",
+    "python",
+    "pii-redaction",
+    "human-escalation",
+    "terraform",
+    "aws",
+    "opentelemetry",
+]
+dependencies = [
+    "opentelemetry-api>=1.27.0,<2.0.0",
+    "opentelemetry-sdk>=1.27.0,<2.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+livekit = [
+    "livekit-agents>=1.0.0,<2.0.0",
+    "livekit-plugins-deepgram>=1.0.0,<2.0.0",
+    "livekit-plugins-openai>=1.0.0,<2.0.0",
+    "livekit-plugins-silero>=1.0.0,<2.0.0",
+]
+dev = [
+    "mypy>=1.11.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+voice-agent = "livekit_voice_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/livekit_voice_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+packages = ["livekit_voice_agent"]

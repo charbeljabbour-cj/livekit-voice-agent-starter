@@ -1,0 +1,21 @@
+services:
+  livekit:
+    image: livekit/livekit-server:v1.8.4
+    command: ["--dev", "--bind", "0.0.0.0"]
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+
+  voice-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - livekit
+    env_file:
+      - .env.example
+    environment:
+      LIVEKIT_URL: ws://livekit:7880
+      OTEL_SERVICE_NAME: livekit-voice-agent-local
+    command: ["voice-agent", "eval-calls"]
